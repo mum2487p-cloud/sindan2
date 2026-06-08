@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>腸タイプ診断</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background: #f9f8f5;
+  color: #1a1a1a;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem 4rem;
+}
+#cq {
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: 16px;
+  border: 0.5px solid #e0ddd6;
+  padding: 2rem;
+  font-size: 15px;
+}
+h1 { font-size: 22px; font-weight: 500; }
+.meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 2rem; }
+.meta-chip {
+  background: #f3f2ef;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #555;
+}
+.start-icon {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: #E1F5EE;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.5rem;
+}
+.start-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 36px; font-size: 15px; border-radius: 10px;
+  border: 1.5px solid #1D9E75; color: #0F6E56;
+  background: #fff; cursor: pointer; font-weight: 500;
+}
+.start-btn:hover { background: #E1F5EE; }
+.pbar-wrap { background: #f3f2ef; border-radius: 4px; height: 5px; margin-bottom: 1.5rem; }
+.pbar { height: 5px; border-radius: 4px; background: #1D9E75; transition: width .3s; }
+.q-label { font-size: 12px; color: #888; margin-bottom: .5rem; }
+.q-text { font-size: 18px; font-weight: 500; margin: 0 0 1.5rem; line-height: 1.6; }
+.opt-btn {
+  width: 100%; text-align: left; padding: 13px 16px;
+  background: #fff; border: 0.5px solid #e0ddd6; border-radius: 10px;
+  cursor: pointer; margin-bottom: 10px; color: #1a1a1a;
+  font-size: 14px; line-height: 1.5; display: block; font-family: inherit;
+}
+.opt-btn:hover { border-color: #aaa; background: #fafaf8; }
+.opt-btn.sel { border: 1.5px solid #1D9E75; background: #E1F5EE; color: #04342C; }
+.next-btn {
+  padding: 11px 28px; border-radius: 10px; font-size: 14px;
+  cursor: pointer; background: #fff; border: 0.5px solid #ccc;
+  color: #1a1a1a; font-family: inherit;
+}
+.next-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.next-btn:not(:disabled):hover { background: #f3f2ef; }
+.result-card { border: 0.5px solid #e0ddd6; border-radius: 14px; overflow: hidden; }
+.result-header { padding: 1.5rem; }
+.result-body { padding: 1.5rem; border-top: 0.5px solid #e0ddd6; }
+.action-item {
+  padding: 12px 14px; background: #f9f8f5; border-radius: 10px;
+  margin-bottom: 8px; font-size: 14px; line-height: 1.6;
+}
+.restart-btn {
+  padding: 10px 24px; border-radius: 10px; font-size: 14px;
+  cursor: pointer; background: #fff; border: 0.5px solid #ccc;
+  color: #555; font-family: inherit;
+}
+.restart-btn:hover { background: #f3f2ef; }
+.note-link {
+  display: block; margin-top: 1.5rem; padding: 14px 20px;
+  background: #E1F5EE; border-radius: 12px; text-decoration: none;
+  color: #0F6E56; font-size: 14px; font-weight: 500; text-align: center;
+}
+.note-link:hover { background: #c5eada; }
+@media (prefers-color-scheme: dark) {
+  body { background: #1a1a18; color: #f0efeb; }
+  #cq { background: #242422; border-color: #3a3a38; }
+  .meta-chip { background: #333331; color: #aaa; }
+  .opt-btn { background: #242422; border-color: #3a3a38; color: #f0efeb; }
+  .opt-btn:hover { background: #2e2e2c; border-color: #555; }
+  .opt-btn.sel { background: #0d3a28; border-color: #1D9E75; color: #9FE1CB; }
+  .pbar-wrap { background: #333331; }
+  .next-btn, .restart-btn { background: #242422; border-color: #3a3a38; color: #f0efeb; }
+  .next-btn:not(:disabled):hover, .restart-btn:hover { background: #2e2e2c; }
+  .result-card { border-color: #3a3a38; }
+  .result-body { border-color: #3a3a38; }
+  .action-item { background: #2e2e2c; }
+}
+</style>
+</head>
+<body>
+<div id="cq">
+
+  <div id="intro" style="text-align:center;">
+    <div class="start-icon">
+      <i class="ti ti-leaf" style="font-size:30px;color:#0F6E56;"></i>
+    </div>
+    <h1 style="margin-bottom:.5rem;">腸タイプ診断</h1>
+    <p style="color:#888;font-size:14px;margin-bottom:.25rem;">10問に答えるだけで、</p>
+    <p style="color:#888;font-size:14px;margin-bottom:1.75rem;">あなたの「続かない」本当の原因が分かります</p>
+    <div class="meta" style="justify-content:center;margin-bottom:2rem;">
+      <div class="meta-chip"><i class="ti ti-list-check" style="font-size:14px;vertical-align:-2px;margin-right:4px;"></i>10問</div>
+      <div class="meta-chip"><i class="ti ti-clock" style="font-size:14px;vertical-align:-2px;margin-right:4px;"></i>約2分</div>
+      <div class="meta-chip"><i class="ti ti-chart-bar" style="font-size:14px;vertical-align:-2px;margin-right:4px;"></i>4タイプ</div>
+    </div>
+    <button class="start-btn" onclick="startQ()">診断を始める <i class="ti ti-arrow-right"></i></button>
+  </div>
+
+  <div id="quiz" style="display:none;">
+    <div class="pbar-wrap"><div class="pbar" id="pbar" style="width:10%;"></div></div>
+    <p class="q-label" id="qnum">質問 1 / 10</p>
+    <p class="q-text" id="qtext"></p>
+    <div id="opts"></div>
+    <div style="text-align:right;margin-top:.5rem;">
+      <button class="next-btn" id="nbtn" onclick="next()" disabled>次へ <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div id="result" style="display:none;">
+    <p style="font-size:13px;color:#888;margin-bottom:1rem;">診断結果</p>
+    <div class="result-card">
+      <div class="result-header" id="rhead"></div>
+      <div class="result-body" id="rbody"></div>
+    </div>
+    <p style="font-size:13px;color:#888;margin-top:1rem;text-align:center;">このnoteのシリーズで、あなたのタイプに合った腸ケアを詳しく解説しています</p>
+    <div style="text-align:center;margin-top:1.25rem;">
+      <button class="restart-btn" onclick="restart()"><i class="ti ti-refresh"></i> もう一度診断する</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QS=[
+  {q:"食後1〜2時間後の状態として最も当てはまるのは？",opts:[{t:"甘いものが無性に食べたくなる",x:0},{t:"お腹が張って不快な感じになることが多い",x:1},{t:"眠くてだるくなり気力がなくなる",x:2},{t:"特に不調はないが体重がなかなか変わらない",x:3}]},
+  {q:"ダイエットが続かない主な理由として近いのは？",opts:[{t:"甘いものやお菓子の誘惑に負けてしまう",x:0},{t:"食事制限した翌日に爆食いしてしまう",x:1},{t:"始めて数日後に気力・やる気が急になくなる",x:2},{t:"体重が少し落ちてもすぐリバウンドする",x:3}]},
+  {q:"朝の状態として近いのは？",opts:[{t:"朝食を食べても10時頃にはもう甘いものが食べたくなる",x:0},{t:"朝は食欲がなくて朝食を抜くことが多い",x:1},{t:"朝から気力・やる気が出ない日が多い",x:2},{t:"朝はスッキリしているが日中に体重が増えることが多い",x:3}]},
+  {q:"夕方〜夜の食欲について当てはまるのは？",opts:[{t:"夕方になると甘いものやスナックが止まらなくなる",x:0},{t:"夜ご飯を食べすぎてしまうことがよくある",x:1},{t:"夜に疲れが出てやけ食いしてしまうことがある",x:2},{t:"夜は気をつけているのに翌朝体重が落ちていない",x:3}]},
+  {q:"過去に試したダイエットの失敗パターンに近いのは？",opts:[{t:"甘いものだけはどうしてもやめられなかった",x:0},{t:"食事制限するとしばらくしてドカ食いしてしまった",x:1},{t:"始めることはできるがモチベーションが続かない",x:2},{t:"体重は落ちたのに短期間でリバウンドした",x:3}]},
+  {q:"お通じや腸の状態として近いのは？",opts:[{t:"便が臭い・ガスがよく出る・下痢と便秘を繰り返す",x:0},{t:"食後にお腹が張る・消化が重い感じがする",x:1},{t:"便秘がちで腸が動いていない感じがする",x:2},{t:"お通じはそこそこあるが体型が変わらない",x:3}]},
+  {q:"食後の眠気について当てはまるのは？",opts:[{t:"甘いものを食べた後に特に眠くなりやすい",x:0},{t:"昼食後に急激に眠くなり午後が辛い",x:1},{t:"常にだるく食後に限らず眠い・疲れやすい",x:2},{t:"眠気はそこまで強くないが体重が落ちにくい",x:3}]},
+  {q:"ダイエット中の気分・メンタルとして近いのは？",opts:[{t:"甘いものを我慢しているとイライラしてくる",x:0},{t:"空腹になると集中できなくなり気持ちが荒れる",x:1},{t:"ダイエットのことを考えると気が滅入る・やる気が出ない",x:2},{t:"気分は安定しているが体が変わってくれない",x:3}]},
+  {q:"体重が落ちないと感じる状況に近いのは？",opts:[{t:"食事量を減らしても甘いものを食べてしまい落ちない",x:0},{t:"食事制限しても反動のドカ食いで結局変わらない",x:1},{t:"そもそも食事管理を継続できないので変わらない",x:2},{t:"食事に気をつけているのになぜか落ちない・すぐ戻る",x:3}]},
+  {q:"今の悩みとして一番近いのは？",opts:[{t:"甘いものへの欲求が自分でもコントロールできない",x:0},{t:"食事制限→反動→爆食いの繰り返しを断ち切れない",x:1},{t:"ダイエットへのモチベーションをどうしても保てない",x:2},{t:"何をしても体重・体型がすぐ元に戻ってしまう",x:3}]}
+];
+
+const TYPES=[
+  {
+    name:"甘食い腸タイプ",icon:"ti-star",
+    hbg:"#FAEEDA",hborder:"#EF9F27",htitle:"#412402",hsub:"#633806",
+    desc:"腸内の悪玉菌が砂糖をエサにして増えていて、脳に「甘いものをよこせ」という信号を送り続けている状態です。幸せホルモン「セロトニン」の約90%は腸で作られますが、腸が乱れるとセロトニンが不足し、甘いもので気分を上げようとしてしまいます。",
+    actions:["毎食に発酵食品＋食物繊維のセットを加える（例：納豆＋野菜の味噌汁）","甘いものが食べたくなったらバナナ1本に置き換える","ヨーグルト＋バナナを毎朝のルーティンにする"]
+  },
+  {
+    name:"飢え腸タイプ",icon:"ti-clock",
+    hbg:"#FAECE7",hborder:"#D85A30",htitle:"#4A1B0C",hsub:"#712B13",
+    desc:"食事を抜いたり長時間食べない状態が続くと、腸が「まだ食べ物が来ない、節約しよう」と代謝を落とし始めます。朝食を抜くと昼食後の血糖値が一気に跳ね上がり、脂肪として蓄積されやすくなります。我慢するほど次の食事で爆発するのはこの仕組みのせいです。",
+    actions:["朝食を抜かない（最初はバナナ半分だけでもOK）","食事と食事の間が5時間以上空かないよう小分けに食べる","朝食に必ず卵か納豆を入れてたんぱく質を補う"]
+  },
+  {
+    name:"疲れ腸タイプ",icon:"ti-moon",
+    hbg:"#E6F1FB",hborder:"#378ADD",htitle:"#042C53",hsub:"#0C447C",
+    desc:"腸と脳は迷走神経という太い神経でつながっていて、腸が疲れているとその信号が脳に届き、やる気や集中力が落ちます。また、腸の粘膜が傷んでいると栄養が体に届かず、「頑張りたいのにエネルギーが出ない」という状態が続きます。",
+    actions:["寝る30分前にスマホをやめる（腸の修復は睡眠中のため）","食前に常温の水を一杯飲む（腸を温めて動かす準備）","キムチ・納豆・味噌汁を1日1品以上毎日続ける"]
+  },
+  {
+    name:"戻り腸タイプ",icon:"ti-refresh",
+    hbg:"#E1F5EE",hborder:"#1D9E75",htitle:"#04342C",hsub:"#085041",
+    desc:"過去のダイエット（糖質制限・断食・置き換えなど）で腸内の善玉菌が繰り返し減らされてきた結果、「太り腸」の状態が体のデフォルトになっています。体は「これが普通」と記憶しているため、少し食事が変わっただけですぐ元に戻ろうとします。",
+    actions:["白米は毎食しっかり食べる（善玉菌のエサを断たない）","発酵食品（納豆・ヨーグルト・味噌）を毎食1品必ず入れる","発酵食品＋食物繊維を必ずセットで摂る（海藻・きのこが特に効果的）"]
+  }
+];
+
+let scores=[0,0,0,0],cur=0,sel=null;
+
+function startQ(){
+  document.getElementById('intro').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  renderQ();
+}
+
+function renderQ(){
+  const q=QS[cur];
+  document.getElementById('qnum').textContent='質問 '+(cur+1)+' / '+QS.length;
+  document.getElementById('pbar').style.width=(((cur+1)/QS.length)*100)+'%';
+  document.getElementById('qtext').textContent=q.q;
+  const o=document.getElementById('opts');
+  o.innerHTML='';
+  sel=null;
+  document.getElementById('nbtn').disabled=true;
+  q.opts.forEach(function(opt){
+    const b=document.createElement('button');
+    b.className='opt-btn';
+    b.textContent=opt.t;
+    b.onclick=function(){selectOpt(opt.x,b);};
+    o.appendChild(b);
+  });
+}
+
+function selectOpt(typeIdx,btn){
+  document.querySelectorAll('.opt-btn').forEach(function(b){b.classList.remove('sel');});
+  btn.classList.add('sel');
+  sel=typeIdx;
+  document.getElementById('nbtn').disabled=false;
+}
+
+function next(){
+  if(sel===null)return;
+  scores[sel]++;
+  cur++;
+  if(cur<QS.length){renderQ();}else{showResult();}
+}
+
+function showResult(){
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('result').style.display='block';
+  let max=0,ti=0;
+  scores.forEach(function(s,i){if(s>max){max=s;ti=i;}});
+  const T=TYPES[ti];
+  const rhead=document.getElementById('rhead');
+  rhead.style.background=T.hbg;
+  rhead.style.borderBottom='0.5px solid '+T.hborder;
+  rhead.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem;"><div style="width:44px;height:44px;border-radius:50%;background:'+T.hborder+';display:flex;align-items:center;justify-content:center;"><i class="ti '+T.icon+'" style="font-size:22px;color:#fff;"></i></div><div><p style="font-size:12px;margin:0;color:'+T.hsub+';">あなたのタイプ</p><p style="font-size:20px;font-weight:500;margin:0;color:'+T.htitle+';">'+T.name+'</p></div></div><p style="font-size:14px;line-height:1.7;margin:0;color:'+T.hsub+';">'+T.desc+'</p>';
+  const rbody=document.getElementById('rbody');
+  rbody.innerHTML='<p style="font-size:13px;font-weight:500;color:#888;margin-bottom:.75rem;">今日から始めること</p>'+T.actions.map(function(a,i){return '<div class="action-item"><span style="font-weight:500;margin-right:6px;">'+(i+1)+'.</span>'+a+'</div>';}).join('');
+}
+
+function restart(){
+  scores=[0,0,0,0];cur=0;sel=null;
+  document.getElementById('result').style.display='none';
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('intro').style.display='block';
+}
+</script>
+</body>
+</html>
